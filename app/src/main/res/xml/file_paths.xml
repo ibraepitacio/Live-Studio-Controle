@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- APK da atualizacao baixado dentro do app (cache interno, nao e arquivo solto). -->
+    <cache-path
+        name="atualizacao"
+        path="atualizacao/" />
+</paths>
