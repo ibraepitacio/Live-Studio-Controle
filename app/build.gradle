@@ -10,17 +10,10 @@ android {
         applicationId 'br.com.livestudioept.controle'
         minSdk 24
         targetSdk 34
-        // O workflow de publicacao passa a versao da tag (ex.: -PversionNameApp=1.0.0).
-        // Sem isso, vale o padrao abaixo.
-        versionCode ((project.findProperty('versionCodeApp') ?: '2') as String).toInteger()
-        versionName ((project.findProperty('versionNameApp') ?: '1.0.1') as String)
+        versionCode 4
+        versionName '1.0.1'
     }
 
-    // Assinatura FIXA (mesma chave em todas as versoes): sem isso o GitHub
-    // Actions gera uma chave debug nova a cada compilacao e o Android recusa
-    // instalar a versao nova por cima ("App nao instalado").
-    // A chave fica no repositorio (app/controle.p12) e NAO pode ser
-    // trocada nem apagada, senao volta a nao atualizar por cima.
     signingConfigs {
         fixa {
             storeFile file('controle.p12')
@@ -48,10 +41,7 @@ android {
 }
 
 dependencies {
-    // Base AndroidX (tela do app).
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    // Leitor de QR Code pronto (tela de camera + decodificacao ZXing).
-    // Escolhido por ser leve e simples: uma chamada abre a camera e devolve o texto.
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
     implementation 'com.google.zxing:core:3.5.3'
 }
