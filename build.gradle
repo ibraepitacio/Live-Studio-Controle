@@ -1,0 +1,5 @@
+// Plugin do Android. A compilacao roda no GitHub Actions (Gradle 8.9 + JDK 17),
+// sem precisar de Gradle/Java instalados no computador de quem publica.
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}
