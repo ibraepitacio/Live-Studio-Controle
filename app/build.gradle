@@ -12,8 +12,8 @@ android {
         targetSdk 34
         // O workflow de publicacao passa a versao da tag (ex.: -PversionNameApp=1.0.0).
         // Sem isso, vale o padrao abaixo.
-        versionCode (project.findProperty('versionCodeApp') ?: '2').toInteger()
-        versionName project.findProperty('versionNameApp') ?: '1.0.1'
+        versionCode ((project.findProperty('versionCodeApp') ?: '2') as String).toInteger()
+        versionName ((project.findProperty('versionNameApp') ?: '1.0.1') as String)
     }
 
     // Assinatura FIXA (mesma chave em todas as versoes): sem isso o GitHub
