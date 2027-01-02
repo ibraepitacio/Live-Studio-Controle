@@ -107,12 +107,29 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("pareamento", MODE_PRIVATE);
+        parearPeloLink(getIntent());
         if (emailSalvo() != null && codigoSalvo() != null) {
             mostrarControle();
         } else {
             mostrarPareamento();
         }
         verificarAtualizacao();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (parearPeloLink(intent)) mostrarControle();
+    }
+
+    // Link da pagina do QR (depois de baixar/instalar): abre ja pareado.
+    private boolean parearPeloLink(Intent intent) {
+        if (intent == null || intent.getData() == null) return false;
+        String[] par = extrairPareamento(intent.getData().toString());
+        if (par[0] == null || par[1] == null || !par[0].contains("@")) return false;
+        salvarPareamento(par[0], par[1]);
+        return true;
     }
 
     @Override

@@ -14,8 +14,8 @@ android {
         // a tag da release tem que ser v1.0.2 e o workflow confere isso.
         // A cada versao nova, suba os dois numeros antes de publicar
         // (versionCode sempre maior que o da versao instalada: era 4).
-        versionCode 5
-        versionName '1.0.2'
+        versionCode 6
+        versionName '1.0.3'
     }
 
     // Assinatura FIXA (mesma chave em todas as versoes): sem isso o GitHub
