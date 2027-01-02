@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag da versao (ex.: v1.0.0)'
+        description: 'Tag da versao (ex.: v1.0.3)'
         required: true
-        default: 'v1.0.1'
+        default: 'v1.0.3'
 permissions:
   contents: write
 jobs:
@@ -15,12 +15,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Definir tag e versao
+      - name: Definir tag, versao e codigo
         shell: bash
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TAG="${{ inputs.tag }}"; else TAG="${{ github.ref_name }}"; fi
+          VERSAO="${TAG#v}"
+          CODIGO=$(grep -oP 'versionCode\s+\K[0-9]+' app/build.gradle | head -1)
+          NOME=$(grep -oP "versionName\s+'\\K[^']+" app/build.gradle | head -1)
+          echo "Tag: $TAG | versao pedida: $VERSAO | versionName no gradle: $NOME | versionCode: $CODIGO"
+          if [ "$NOME" != "$VERSAO" ]; then echo "::error::versionName ($NOME) diferente da tag ($VERSAO)."; exit 1; fi
+          if [ -z "$CODIGO" ]; then echo "::error::versionCode nao encontrado."; exit 1; fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-          echo "VERSAO=${TAG#v}" >> "$GITHUB_ENV"
+          echo "VERSAO=$VERSAO" >> "$GITHUB_ENV"
+          echo "CODIGO=$CODIGO" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v3
@@ -34,12 +41,17 @@ jobs:
         shell: bash
         run: |
           cat > update.json <<EOF
-          {"versao":"$VERSAO","url":"https://github.com/${{ github.repository }}/releases/download/$TAG/LiveStudioEPTControle.apk"}
+          { "versao": "$VERSAO", "codigo": $CODIGO, "apk": "https://github.com/${{ github.repository }}/releases/download/$TAG/LiveStudioEPTControle.apk", "notas": "Versao $VERSAO (codigo $CODIGO)." }
           EOF
-      - uses: softprops/action-gh-release@v2
+          cat update.json
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
           name: Live Studio EPT Controle ${{ env.TAG }}
+          body: |
+            Baixe o **LiveStudioEPTControle.apk** abaixo e instale no celular (Android 8 ou mais novo).
+            Versao ${{ env.VERSAO }} (codigo ${{ env.CODIGO }}). O app avisa quando sair versao nova.
           files: |
             LiveStudioEPTControle.apk
             update.json
