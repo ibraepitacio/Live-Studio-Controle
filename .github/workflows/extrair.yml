@@ -1,0 +1,37 @@
+name: Extrair codigo enviado
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair o zip e atualizar o repositorio
+        run: |
+          set -e
+          rm -rf /tmp/novo && mkdir -p /tmp/novo
+          unzip -q LiveStudioEPTControle-codigo.zip -d /tmp/novo
+          echo "Conteudo do zip:"
+          find /tmp/novo -maxdepth 2 | head -50
+          RAIZ=/tmp/novo
+          if [ ! -f "$RAIZ/build.gradle" ]; then
+            ACHADO=$(find /tmp/novo -maxdepth 3 -name build.gradle | head -1)
+            if [ -n "$ACHADO" ]; then RAIZ=$(dirname "$ACHADO"); fi
+          fi
+          echo "Raiz do projeto: $RAIZ"
+          grep -n "versionCode\|versionName" "$RAIZ/app/build.gradle" || true
+          rm -rf app
+          cp -a "$RAIZ"/. .
+          rm -f LiveStudioEPTControle-codigo.zip
+          rm -f .github/workflows/extrair.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Atualizar para v1.0.3 (vc6)"
+          git push
