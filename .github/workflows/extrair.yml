@@ -16,17 +16,14 @@ jobs:
           set -e
           rm -rf /tmp/novo && mkdir -p /tmp/novo
           unzip -q LiveStudioEPTControle-codigo.zip -d /tmp/novo
-          echo "Conteudo do zip:"
-          find /tmp/novo -maxdepth 2 | head -50
           RAIZ=/tmp/novo
-          if [ ! -f "$RAIZ/build.gradle" ]; then
-            ACHADO=$(find /tmp/novo -maxdepth 3 -name build.gradle | head -1)
-            if [ -n "$ACHADO" ]; then RAIZ=$(dirname "$ACHADO"); fi
-          fi
-          echo "Raiz do projeto: $RAIZ"
           grep -n "versionCode\|versionName" "$RAIZ/app/build.gradle" || true
-          rm -rf app
+          rm -rf app docs
           cp -a "$RAIZ"/. .
+          echo "=== DIFF publicar.yml do zip (nao aplicado pelo bot) ==="
+          git diff -- .github/workflows/publicar.yml || true
+          echo "=== FIM DIFF ==="
+          git checkout -- .github/workflows/publicar.yml
           rm -f LiveStudioEPTControle-codigo.zip
           rm -f .github/workflows/extrair.yml
           git config user.name "github-actions[bot]"
